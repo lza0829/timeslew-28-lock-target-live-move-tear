@@ -1,5 +1,4 @@
 import React from "react";
-import { usePanel_lt28 as _panel_lt28 } from "./usePanel_lt28"
 import { NavLink, Route, Routes } from "react-router-dom";
 import Devices from "./pages/Devices";
 import Sources from "./pages/Sources";
@@ -23,7 +22,6 @@ const links = [
   ["/rules", "钟规"],
 ];
 
-const _keep_lt28 = (x) => _panel_lt28(x)
 export default function App() {
   return (
     <div className="shell">

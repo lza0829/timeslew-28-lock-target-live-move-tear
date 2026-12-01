@@ -20,6 +20,7 @@ cd verify
 ../.venv/bin/python script_target_jump.py        # 死锁不跳 / 跟活跳最新值 对拍
 ../.venv/bin/python script_interleave_and_half.py# 改偏移×拧表交错 + 半截回退
 ../.venv/bin/python script_cross_source_damage.py# 他源旁读拧花不误伤
+../.venv/bin/python script_lock_stamp.py         # 锁定×写戳交错：target 列 / 对读格 / 写戳三处对拍
 ```
 
 每例用 `harness.fresh_app()` 起独立临时库与 TestClient，互不污染。
@@ -35,5 +36,6 @@ cd verify
 | 一源锁单、他源旁读拧花不误伤 | `test_other_source_no_damage`、`script_cross_source_damage.py` |
 | 跟活口径对读目标跳新值 | `test_live_align_jumps`、`script_target_jump.py` |
 | 死锁连续两次拧旁读 target/剩余不跳 | `test_locked_twice_no_jump`、`script_target_jump.py` |
+| 锁定后改活偏移，target 列 / 对读格 / 写戳三处对拍；钟规翻口径不重新挂锁；未钉项不冒认已锁齐 | `script_lock_stamp.py` |
 
 注：`开单当下双源合成` 不在本刀范围。

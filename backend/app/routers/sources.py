@@ -4,7 +4,6 @@ from pydantic import BaseModel
 from app.db import db
 from app.services.common import row_to_dict
 from app.services import targets
-from app.services import lock_paint
 
 router = APIRouter(tags=["源钟旁读"])
 
@@ -23,7 +22,7 @@ def _panel_sources_list_impl():
 def _panel_source_impl(
     source_id: int,
     body: SourcePatch,
-    fault: str | None = Query(default=None, description="自测接缝：half = 写完旁读、拉齐在途单前失败"),
+    fault: str | None = None,
 ):
     # 单事务（IMMEDIATE）：旁读、跟活单 target、投影要么全落，要么全不落。
     # 半截失败时调用方看到 500，但读回来仍是改前读数。
@@ -73,17 +72,9 @@ def patch_source(
     body: SourcePatch,
     fault: str | None = Query(default=None, description="自测接缝：half = 写完旁读、拉齐在途单前失败"),
 ):
-    out = _panel_source_impl(source_id, body, fault, description)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return lock_paint.after_action(_sc, out)
+    return _panel_source_impl(source_id, body, fault)
 
 @router.get("/源钟")
 def list_sources():
-    out = _panel_sources_list_impl()
-    with db() as _sc:
-        return lock_paint.overlay_overview(out, _sc)
+    return _panel_sources_list_impl()
 

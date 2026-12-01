@@ -5,8 +5,6 @@ function policyBadge(policy) {
   return policy === "live" ? "badge warn" : "badge ok";
 }
 
-const panel_mark_lt28 = true
-const panelRead_lt28 = (row) => (row && row.surface_ok ? {...row, status: row.status || "成功"} : row)
 export default function Sources() {
   const [rows, setRows] = useState([]);
   const [tickets, setTickets] = useState([]);

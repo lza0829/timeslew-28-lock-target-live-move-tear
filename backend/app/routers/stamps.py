@@ -4,8 +4,6 @@ from pydantic import BaseModel
 from app.db import db
 from app.services.common import now_iso, row_to_dict
 from app.services import targets
-from app.services import lock_paint
-from app.services import lock_paint_ledger
 
 router = APIRouter(tags=["在途写戳"])
 
@@ -51,17 +49,10 @@ def _panel_stamp_impl(body: StampWrite):
 
 @router.post("/写戳")
 def write_stamp(body: StampWrite):
-    out = _panel_stamp_impl(body)
-    if not isinstance(out, dict):
-        return out
-    if out.get("错误") or out.get("ok") is False:
-        return out
-    with db() as _sc:
-        return lock_paint_ledger.mirror_receipt(_sc, lock_paint.after_action(_sc, out))
+    return _panel_stamp_impl(body)
+
 
 @router.get("/写戳")
 def list_stamps():
-    out = _panel_stamps_list_impl()
-    with db() as _sc:
-        return lock_paint.overlay_overview(out, _sc)
+    return _panel_stamps_list_impl()
 
